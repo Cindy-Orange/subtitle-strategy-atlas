@@ -30,11 +30,6 @@ function applyTranslations() {
   document.querySelectorAll('.help-button').forEach((button, index) => { button.title = dict[`chartHelp${index + 1}`]; });
   document.querySelectorAll('.document-details').forEach(details => { details.dataset.language = state.language; });
   document.querySelectorAll('.doc-zh').forEach(el => el.lang = 'zh-Hant');
-  document.querySelectorAll('[data-review-label-en]').forEach(el => el.style.display = state.language === 'zh' ? 'none' : 'inline');
-  document.querySelectorAll('[data-review-label-zh]').forEach(el => el.style.display = state.language === 'zh' ? 'inline' : 'none');
-  document.querySelectorAll('[data-review-note-en]').forEach(el => el.style.display = state.language === 'zh' ? 'none' : 'block');
-  document.querySelectorAll('[data-review-note-zh]').forEach(el => el.style.display = state.language === 'zh' ? 'none' : 'block');
-  $('#export-reviews').setAttribute('aria-label', state.language === 'zh' ? '匯出我的核驗編號' : 'Export my checked IDs');
   document.querySelectorAll('.document-details').forEach(details => { const summary = details.querySelector('summary [data-i18n]'); if (summary && dict[summary.dataset.i18n]) summary.textContent = dict[summary.dataset.i18n]; });
   $('#language-toggle').textContent = state.language === 'en' ? '中' : 'EN';
   render();
@@ -123,11 +118,8 @@ function renderTable(rows) {
 }
 
 function render() {
-  $('#published-check-count').textContent = PUBLISHED_HUMAN_CHECKS.size;
   state.filtered = filteredData(); $('#result-count').textContent = state.filtered.length; $('#total-count').textContent = state.data.length; renderBars(state.filtered); renderScatter(state.filtered); renderTerms(state.filtered); renderTable(state.filtered);
 }
-
-function downloadReviewIds() { const ids = state.data.filter(row => Boolean(state.reviewMap[row.id] ?? (row.human_checked === 'yes')) && !PUBLISHED_HUMAN_CHECKS.has(String(row.id))).map(row => String(row.id)); const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([JSON.stringify(ids,null,2)],{type:'application/json'})); link.download='my-human-checked-ids.json'; link.click(); URL.revokeObjectURL(link.href); }
 
 function downloadCsv() { const columns = ['id','source_text','target_text','source','category','human_checked','ai_reviewed','ai_source_checked','ai_alignment_flags','unit','key_term','notes','source_line_id','retrieved_date']; const csv = [columns.join(','), ...state.filtered.map(row => columns.map(key => { const value = key === 'human_checked' ? (state.reviewMap[row.id] ?? (row.human_checked === 'yes' ? 'yes' : 'no')) : row[key]; return `"${String(value ?? '').replaceAll('"','""')}"`; }).join(','))].join('\n'); const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([`\ufeff${csv}`], {type:'text/csv;charset=utf-8'})); link.download = 'subtitle-strategy-reviewed.csv'; link.click(); URL.revokeObjectURL(link.href); }
 
@@ -141,7 +133,7 @@ async function init() {
   document.querySelectorAll('.sort-button').forEach(button => button.addEventListener('click', () => { const key = button.dataset.sort; state.sortDirection = state.sortKey === key && state.sortDirection === 'asc' ? 'desc' : 'asc'; state.sortKey = key; render(); }));
   $('#previous-page').addEventListener('click', () => { state.page -= 1; render(); });
   $('#next-page').addEventListener('click', () => { state.page += 1; render(); });
-  $('#clear-filters').addEventListener('click',()=>{ ['search','category','checked','ai-audit','unit'].forEach(id=>{ $(`#${id}`).value=''; }); state.page = 1; history.replaceState({}, '', `${location.pathname}${location.hash || '#browser'}`); render(); }); $('#download-csv').addEventListener('click',downloadCsv); $('#export-reviews').addEventListener('click',downloadReviewIds); $('#language-toggle').addEventListener('click',()=>{ state.language = state.language === 'en' ? 'zh' : 'en'; applyTranslations(); }); applyTranslations();
+  $('#clear-filters').addEventListener('click',()=>{ ['search','category','checked','ai-audit','unit'].forEach(id=>{ $(`#${id}`).value=''; }); state.page = 1; history.replaceState({}, '', `${location.pathname}${location.hash || '#browser'}`); render(); }); $('#download-csv').addEventListener('click',downloadCsv); $('#language-toggle').addEventListener('click',()=>{ state.language = state.language === 'en' ? 'zh' : 'en'; applyTranslations(); }); applyTranslations();
 }
 
 init().catch(error => { console.error(error); $('#corpus-body').innerHTML = '<tr><td colspan="5" class="empty">Corpus data could not be loaded.</td></tr>'; });
