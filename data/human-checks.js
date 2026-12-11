@@ -1,2 +1,2 @@
-// Shared, published manual-review record. Add confirmed sample IDs here before publishing.
-window.PUBLISHED_HUMAN_CHECKS = [];
+// IDs marked as human checked in the reviewed workbook.
+window.PUBLISHED_HUMAN_CHECKS = ["11","14","17","33","39","41","58","59","79","84","96","98","101","106","107","119","123","131","154","171","173","190","195","216","233","234","251","263","265","298","300","308","336","342","356","363","385","409","439","444","448","449","453","460","479","482","485","488","490","499"];
